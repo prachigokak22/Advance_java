@@ -1,0 +1,186 @@
+1.) Introduction to JDBC 
+
+    1.What is JDBC (Java Database Connectivity)? 
+    -> JDBC (Java Database Connectivity) is a java API used to connect  Java aaplication  with databases like MYSQL,Oracle,PostgreSql,SQL server , etc.It provides methods to connect ,execute SQL quaries , and process results.
+
+    2.Importance of JDBC in Java Programming?
+    -> KDBC is important in Java because it allows Java application to connect to database  and perform operations like storing,retriving and deleting data using SQL.
+      - It is essential for building database -driven application and supprots secure,efficient database access.
+      -JDBC is tha API that lets java communicate with database. It's important because most real-world applications need to store and maanage data,and JDBC provides the standard way to that.
+
+    3.JDBC Architecture: Driver Manager, Driver, Connection, Statement, and ResultSet ?
+    ->JDBC Architecture defines how a Java application communicates with a database using JDBC components.
+    - JDBC  Architecture consists of DriverManager , Driver ,connections,Statements,and Resultset.DriverManager loads drivers and creates connections ,Driver communicates with the database,Connection manages the session,Statement executess SQL queries,and ResultSet stores retrived data.
+       1.DriverManager 
+         :- Manages all JDBC drivers .
+            Establishes connection  between Java application and database.
+            eg: DriverManager.getConnection(url,user,password);
+   
+       2.Driver 
+         :- Database-specific implementaion that communicates with the db.
+         - converts JDBC calls into DB- specific protocol.
+         Example :- MYSql connector/J driver for MySQL.
+   
+       3.Connection 
+        - Represents an active connection to the databse.
+        -Used to create Statements.
+       Ex:- connection con = DriverManager.getConnection(...);
+   
+       4.Statements 
+        -used to execute SQL queries .
+        -Types :
+           - Statement
+           -PreparedStatements
+           -CallableStatements
+       ex. Statement st = con.createStatement(); 
+   
+       5.ResultSet 
+        - Stores data returned by SELECT query.
+        - USed to fetch records row by row.
+       Ex : ResultSet st = st.executeQuery("select * from employee");
+
+2.) JDBC Driver Types
+   -> JDBC drivers are used to connect Java applications with databases. There are 4 types of JDBC drivers:
+    i.)Type 1 : JDBC -ODBC Bridge Driver 
+     -converts JDBC calls into ODBC calls.
+     - Requires ODBC driver installed on client machine.
+     -Slow performance 
+     -Removed from modern Java versions.
+     Architecture:
+     Java App ->JDBC Driver ->ODBC Driver ->Database 
+  
+   ii.)Type 2 :Native -Api Driver 
+     - Converts JDBC calls into databse native Api Calls.
+     -Requires database-specific native libraries.
+     -Faster than Type1.
+
+    Architecture:
+    Java App -> JDBC Driver ->Native DB library -> database 
+
+  iii.) Type 3 : Network protoc Driver 
+     -sends JDBC calls to middleware server 
+     - Middleware converts request to DB- specific protocol.
+     -Good for distrubuted server 
+
+     Architecture:
+      Java App -> JDBC Driver ->middleware server ->database 
+
+  iv.) Type 4 : Thin Driver 
+   - pure java driver.
+   -Directly communicates with database 
+   - Most commonly used 
+   - Best performance and portability 
+
+   Architecture:
+   Java App -> JDBC Driver -> Database  
+
+              Comparison Table
+    Type	    Name	             Speed	    Dependency	      Usage
+  ---------------------------------------------------------------------  
+    Type 1	JDBC-ODBC Bridge	  Slow	        ODBC Driver	    Obsolete
+    Type 2	Native-API	        Medium	      Native Library	Limited
+    Type 3	Network Protocol	  Medium	      Middleware	    Enterprise
+    Type 4	Thin Driver	        Fast	        None Extra	     Most Used
+    
+    JDBC provides four driver types: Type 1 JDBC-ODBC Bridge, Type 2 Native-API, Type 3 Network Protocol, and Type 4 Thin Driver. 
+    Type 4 Thin Driver is the most commonly used because it is pure Java, platform independent, and offers the best performance.
+    
+  * For a Java application using MySQL database, the best JDBC driver is MySQL Connector/J. It is 
+  the official Type 4 Thin Driver provided by MySQL, offers high performance,
+   platform independence, direct database communication, and full compatibility with modern Java environments.
+    
+3.)Steps for Creating JDBC Connections
+  - The JDBC connection process includes importing JDBC packages, registering the driver, opening a database connection, 
+    creating a statement, executing SQL queries, processing the result set, and finally closing the connection.
+ 
+  ->1. Import JDBC Packages 
+   - Import required classes from java.sql package.
+     eg. import java.sql.*;
+
+   2.Register JDBC Driver - > Load the database driver into memory.
+    Class.forName("com.mysql.cj.jdbc.Driver");
+
+   3.Open Connection ->  Establish connection with database.
+    eg. Connection con = DriverManager.getConnection(url, user, password);
+
+   4.Create Statement  -> Create statement object to execute SQL.
+    eg. Statement st = con.createStatement();
+
+   5.Execute SQL Query ->Run SQL commands.
+    eg.ResultSet rs = st.executeQuery("SELECT * FROM employee");
+
+   6.Process ResultSet ->  Read returned data row by row. 
+    eg. while(rs.next()) {
+        System.out.println(rs.getString(1)); 
+        } 
+
+   7.Close Connection ->  Release database resources. 
+     eg.con.close();
+
+4.) Types of JDBC Statements
+ ->  JDBC provides 3 main types of statements to execute SQL queries.
+    1.Statement : 
+    -used for simple/static SQL queries.
+    -No parameters 
+    -Query is compiled every time
+    eg. Statement st = con.createStatement();
+        ResultSet rs = st.executeQuery("SELECT * FROM employee");
+
+    2.PreparedStatements :
+     -Used for parameterized SQL queries
+     -Precompiled by database 
+     -More secure and efficient
+     eg. PreparedStatement ps = con.prepareStatement(
+        "INSERT INTO employee(name) VALUES(?)"
+        );
+        ps.setString(1, "Prachi"); 
+     
+    3.CallableStatement
+    - used to call stored procedures
+    -Executes predefined database procedures
+    eg .CallableStatement cs = con.prepareCall("{call myProcedure()}");
+
+     Differences Between Statement, PreparedStatement, and CallableStatement
+
+          Feature	        Statement	           PreparedStatement	         CallableStatement
+    ------------------------------------------------------------------------------------------      
+          Query Type	    Static SQL	           Parameterized SQL	         Stored Procedure
+          Compilation	    Every Time	           Precompiled Once	           Precompiled
+          Performance	    Slower	               Faster	                     Faster
+          Security	      Less Secure	           Prevents SQL Injection	     Secure
+          Use Case	      Simple Queries	       Dynamic Input Queries	     Procedure Calls 
+
+    JDBC proviedes three Statement types:
+    statement for simple stati sql queries , prepareStatement for parameterized and precompiled sql quaries , and CallableStatement for executing stored procedures.
+
+5.) JDBC CRUD Operations (Insert, Update, Select, Delete)    
+  -> CRUD stands for Create, Read, Update, Delete — the four basic database operations performed using JDBC.
+
+  1. Insert (Create)
+     - Used to add a new record into the database table.
+     - SQL Keyword: INSERT 
+     - Example: INSERT INTO employee(name,email) VALUES('Prachi','prachi@gmail.com');
+  2. Update
+     - Used to modify existing records in the database.
+     - SQL Keyword: UPDATE 
+     - Example: UPDATE employee SET email='new@gmail.com' WHERE id=1;
+  3. Select (Read)
+     - Used to retrieve records from the database.
+     - SQL Keyword: SELECT
+     - Example:   SELECT * FROM employee;
+  4. Delete
+     - Used to remove records from the database.
+     - SQL Keyword: DELETE
+     - Example: DELETE FROM employee WHERE id=1;
+                   Summary Table
+        - Operation	   Purpose	                 SQL Command
+  -------------------------------------------------------------------------      
+        - Insert	    Add New Record	            INSERT
+        - Update	    Modify Existing Record	    UPDATE
+        - Select	    Retrieve Records	          SELECT
+        - Delete	    Remove Record	              DELETE
+ 
+     - JDBC CRUD operations include Insert for adding records, Update for modifying records,
+     Select for retrieving records, and Delete for removing records from the database. 
+
+     
